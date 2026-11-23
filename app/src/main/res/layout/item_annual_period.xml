@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="10dp" android:padding="16dp" android:orientation="vertical" android:background="@drawable/ledger_card" android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground">
+    <TextView android:id="@+id/annual_row_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="17sp" android:textStyle="bold" android:textColor="@color/ledger_text" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp">
+        <TextView android:id="@+id/annual_row_income" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textSize="14sp" android:textColor="@color/ledger_income" />
+        <TextView android:id="@+id/annual_row_expense" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textSize="14sp" android:textColor="@color/ledger_accent" />
+    </LinearLayout>
+    <TextView android:id="@+id/annual_row_detail" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textSize="13sp" android:maxLines="3" android:ellipsize="end" android:lineSpacingExtra="4dp" android:textColor="@color/ledger_muted" />
+</LinearLayout>

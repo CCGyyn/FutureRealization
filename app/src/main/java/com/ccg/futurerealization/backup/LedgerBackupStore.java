@@ -23,6 +23,10 @@ public final class LedgerBackupStore {
     private LedgerBackupStore() { }
 
     public static byte[] exportLedger(Context context) {
+        return LedgerBackup.encode(snapshot(), new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT).format(new Date()));
+    }
+
+    public static LedgerBackup.Data snapshot() {
         LedgerBackup.Data data = new LedgerBackup.Data();
         data.goals = new java.util.ArrayList<>();
         data.notes = new java.util.ArrayList<>();
@@ -66,7 +70,7 @@ public final class LedgerBackupStore {
                 db.endTransaction();
             }
         }
-        return LedgerBackup.encode(data, new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT).format(new Date()));
+        return data;
     }
 
     public static int restoreLedger(Context context, LedgerBackup backup) {

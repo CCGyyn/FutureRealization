@@ -161,7 +161,7 @@ public class FeatureUpgradeTest {
         waitUntil(() -> activity.findViewById(R.id.notes_list) != null);
         instrumentation.runOnMainSync(() -> {
             com.google.android.material.tabs.TabLayout tabs = activity.findViewById(R.id.tab_layout);
-            assertEquals(4, tabs.getTabCount()); assertEquals("笔记", tabs.getTabAt(2).getText()); assertEquals("备份", tabs.getTabAt(3).getText());
+            assertEquals(4, tabs.getTabCount()); assertEquals("笔记", tabs.getTabAt(2).getText()); assertEquals("数据", tabs.getTabAt(3).getText());
             ((ViewPager) activity.findViewById(R.id.view_list)).setCurrentItem(2, false);
         });
         Instrumentation.ActivityMonitor monitor = instrumentation.addMonitor(com.ccg.futurerealization.view.activity.NoteEditorActivity.class.getName(), null, false);

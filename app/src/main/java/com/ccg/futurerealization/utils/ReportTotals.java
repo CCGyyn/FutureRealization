@@ -38,6 +38,18 @@ public final class ReportTotals {
         parts.sort((a, b) -> a.cents == b.cents ? a.name.compareTo(b.name) : Long.compare(b.cents, a.cents));
         return parts;
     }
+    public List<Account> records(boolean income, String group, String category) {
+        List<Account> result = new ArrayList<>();
+        for (Account account : accounts) {
+            if (Integer.valueOf(0).equals(account.getType()) != income) continue;
+            if (group != null && !group.equals(AccountDetails.group(account, roots))) continue;
+            if (category != null && !CategoryNames.canonical(category).equals(AccountDetails.category(account))) continue;
+            result.add(account);
+        }
+        result.sort(AccountDetails.NEWEST_FIRST);
+        return result;
+    }
+
     public static final class Part {
         public final String name;
         public final long cents;

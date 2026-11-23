@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="20dp" android:background="@color/ledger_background">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="一份表格，保存全部记录" android:textSize="22sp" android:textStyle="bold" android:textColor="@color/ledger_text" />
+    <TextView style="@style/LedgerCaption" android:layout_marginTop="16dp" android:lineSpacingExtra="6dp" android:text="按账单、分类、目标、笔记分为不同工作表，便于用 Excel 或 WPS 查看。导出包含所有年份的数据。" />
+    <Button android:id="@+id/export_xls" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="24dp" android:text="选择保存位置并导出 XLS" android:textColor="@color/ledger_on_accent" app:backgroundTint="@color/ledger_accent" />
+    <TextView android:id="@+id/xls_export_status" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:padding="20dp" android:background="@drawable/ledger_card" android:text="尚未导出" android:textSize="15sp" android:textColor="@color/ledger_text" android:lineSpacingExtra="6dp" android:textIsSelectable="true" />
+</LinearLayout>
