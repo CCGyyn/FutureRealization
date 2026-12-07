@@ -90,7 +90,7 @@ public class FeatureUpgradeTest {
 
     @Test public void customCategoryCanBeAddedFromLedgerAndDuplicatesAreRejected() throws Exception {
         start(MainActivity.class);
-        waitUntil(() -> text(R.id.book_keep_type).contains("早餐"));
+        waitUntil(() -> text(R.id.book_keep_type).contains("▾"));
         click(R.id.add_category_btn);
         setDialogText("category_editor_text", "下午茶");
         clickLabel("添加");

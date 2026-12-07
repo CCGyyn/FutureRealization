@@ -90,7 +90,7 @@ public class NightModeTest {
     }
     @Test public void switchingModeRetainsLedgerAmountCategoryAndSelectedBottomTab() throws Exception {
         start(MainActivity.class);
-        waitUntil(() -> activity.findViewById(R.id.book_keep_type) != null && text(R.id.book_keep_type).contains("早餐"));
+        waitUntil(() -> activity.findViewById(R.id.book_keep_type) != null && text(R.id.book_keep_type).contains("▾"));
         AccountCategory lunch = LitePal.where("category = ?", "午餐").findFirst(AccountCategory.class); assertNotNull(lunch);
         instrumentation.runOnMainSync(() -> {
             EventBus.getDefault().post(BookKeepingEvent.getInstance(lunch));

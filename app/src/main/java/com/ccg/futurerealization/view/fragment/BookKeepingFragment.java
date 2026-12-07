@@ -70,6 +70,7 @@ public class BookKeepingFragment extends EventBusFragment implements BookKeeping
     private long selectedCategoryId;
     private String remark = "";
     private boolean busy;
+    private boolean timeDefaultPending;
     private View emptyView, addCategoryButton;
     private final List<AccountCategory> rootCategories = new ArrayList<>();
     private AlertDialog categoryDialog;
@@ -141,10 +142,42 @@ public class BookKeepingFragment extends EventBusFragment implements BookKeeping
 
     @Override public void onResume() {
         super.onResume();
+        if (getUserVisibleHint()) refreshTimeDefault();
         if (presenter != null && date != null && !busy) {
             if (!categories.isEmpty()) presenter.queryAccountCategory();
             presenter.queryCurrentMonthAccount();
             presenter.queryDayAccounts(date.getText().toString());
+        }
+    }
+
+    @Override public void setUserVisibleHint(boolean visible) {
+        super.setUserVisibleHint(visible);
+        if (visible && isResumed() && getView() != null) refreshTimeDefault();
+    }
+
+    protected int currentMealHour() { return java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY); }
+
+    private void refreshTimeDefault() {
+        if (busy || input == null || date == null) return;
+        timeDefaultPending = true;
+        applyTimeDefault();
+    }
+
+    private void applyTimeDefault() {
+        if (!timeDefaultPending || categories.isEmpty()) return;
+        timeDefaultPending = false;
+        // An unfinished entry keeps the category the user chose for that entry.
+        if (busy || input == null || !input.getText().toString().trim().isEmpty() || !remark.isEmpty()) return;
+        AccountCategory meal = com.ccg.futurerealization.utils.MealCategoryDefaults.find(categories, rootCategories, currentMealHour());
+        if (meal == null) return;
+        selectCategory(meal);
+        int position = 0;
+        for (AccountCategory root : rootCategories) {
+            boolean hasChildren = false;
+            for (AccountCategory child : categories) if (root.getId().equals(child.getPid())) { hasChildren = true; break; }
+            if (!hasChildren) continue;
+            if (root.getId().equals(meal.getPid())) { categoryPager.setCurrentItem(position, false); break; }
+            position++;
         }
     }
 
@@ -267,6 +300,7 @@ public class BookKeepingFragment extends EventBusFragment implements BookKeeping
     @Override public void categoryAdded(AccountCategory category, String error) {
         setBusy(false);
         if (category != null) {
+            timeDefaultPending = false;
             if (categoryDialog != null) categoryDialog.dismiss();
             selectCategory(category);
             presenter.queryAccountCategory();
@@ -301,6 +335,7 @@ public class BookKeepingFragment extends EventBusFragment implements BookKeeping
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void setAccountCategoryId(BookKeepingEvent event) {
         if (busy || categoryButton == null) return;
+        timeDefaultPending = false;
         selectCategory(event.getAccountCategory());
         categoryPanel.setVisibility(View.GONE);
         focusAmountInput();
@@ -372,6 +407,8 @@ public class BookKeepingFragment extends EventBusFragment implements BookKeeping
                 if (category.getId() == selectedCategoryId) next = category;
             }
             selectCategory(next);
+            applyTimeDefault();
+            next = selected;
             for (int i = 0; i < nonempty.size(); i++) {
                 if (nonempty.get(i).getId().equals(next.getPid())) categoryPager.setCurrentItem(i, false);
             }

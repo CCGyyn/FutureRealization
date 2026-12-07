@@ -71,8 +71,10 @@ public class BookkeepingFlowTest {
         instrumentation.getUiAutomation().grantRuntimePermission(context.getPackageName(), "android.permission.READ_EXTERNAL_STORAGE");
         instrumentation.getUiAutomation().grantRuntimePermission(context.getPackageName(), "android.permission.WRITE_EXTERNAL_STORAGE");
         activity = instrumentation.startActivitySync(new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
-        waitUntil(() -> LitePal.count(AccountCategory.class) > 0 && uiText(R.id.book_keep_type).contains("早餐"));
+        waitUntil(() -> LitePal.count(AccountCategory.class) > 0 && uiText(R.id.book_keep_type).contains("▾"));
         instrumentation.runOnMainSync(() -> {
+            AccountCategory breakfast = LitePal.where("category = ? and type = ?", "早餐", "1").findFirst(AccountCategory.class);
+            org.greenrobot.eventbus.EventBus.getDefault().post(new com.ccg.futurerealization.event.BookKeepingEvent(breakfast));
             EditText amount = activity.findViewById(R.id.send_msg);
             assertEquals(android.text.InputType.TYPE_CLASS_NUMBER,
                     amount.getInputType() & android.text.InputType.TYPE_MASK_CLASS);
@@ -90,7 +92,7 @@ public class BookkeepingFlowTest {
     @Test @androidx.test.filters.SdkSuppress(minSdkVersion = 30)
     public void selectingCategoriesRefocusesAmountAndShowsNumericKeyboard() throws Exception {
         activity = instrumentation.startActivitySync(new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
-        waitUntil(() -> uiText(R.id.book_keep_type).contains("早餐"));
+        waitUntil(() -> uiText(R.id.book_keep_type).contains("▾"));
         instrumentation.runOnMainSync(() -> ((EditText) activity.findViewById(R.id.send_msg)).setText("12.50"));
         for (String category : new String[]{"午餐", "晚餐"}) {
             instrumentation.runOnMainSync(() -> activity.findViewById(R.id.book_keep_type).performClick());
