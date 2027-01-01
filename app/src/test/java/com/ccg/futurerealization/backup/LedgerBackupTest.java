@@ -120,6 +120,15 @@ public class LedgerBackupTest {
         note.content = "ok"; note.updatedAt = -1L; reject(data);
     }
 
+    @Test public void versionSixPreservesCheckInsAndRejectsDuplicateOrInvalidDates() {
+        LedgerBackup.Data data=fixture(); data.goals=new java.util.ArrayList<>(); data.notes=new java.util.ArrayList<>(); data.checkIns=new java.util.ArrayList<>();
+        LedgerBackup.CheckIn record=new LedgerBackup.CheckIn(); record.date="2027-01-01"; record.time="08:30:00"; record.recordedAt=1798763400000L; data.checkIns.add(record);
+        LedgerBackup decoded=LedgerBackup.decode(LedgerBackup.encode(data,"2027-01-01"));
+        assertEquals(6,decoded.version); assertEquals(record.date,decoded.data.checkIns.get(0).date); assertEquals(record.recordedAt,decoded.data.checkIns.get(0).recordedAt);
+        data.checkIns.add(record); reject(data); data.checkIns.remove(1);
+        record.date="2027-02-29"; reject(data); record.date="2027-01-01"; record.time="24:00:00"; reject(data);
+    }
+
     private void reject(LedgerBackup.Data data) {
         try { LedgerBackup.encode(data, "2026-11-17"); fail("Accepted invalid backup"); }
         catch (IllegalArgumentException expected) { }

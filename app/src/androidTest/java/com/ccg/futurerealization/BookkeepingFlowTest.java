@@ -54,6 +54,7 @@ public class BookkeepingFlowTest {
         database.addClassName(AccountCategory.class.getName());
         database.addClassName(DoSth.class.getName());
         database.addClassName(com.ccg.futurerealization.bean.Note.class.getName());
+        database.addClassName(com.ccg.futurerealization.bean.CheckInRecord.class.getName());
         LitePal.use(database);
         LitePal.getDatabase();
     }

@@ -51,7 +51,12 @@ public final class XlsExporter {
             if (data.notes != null) for (LedgerBackup.Memo note : data.notes) {
                 Row row = notes.row(); text(row,0,note.title); text(row,1,note.content); text(row,2,date.format(new Date(note.updatedAt))); text(row,3,Long.toString(note.updatedAt));
             }
-            notes.finish(); workbook.write(output);
+            notes.finish();
+            Pages checkIns = new Pages(workbook, "打了记录", new String[]{"日期", "时间", "记录时间戳（毫秒）"}, new int[]{16,14,26});
+            if (data.checkIns != null) for (LedgerBackup.CheckIn record : data.checkIns) {
+                Row row = checkIns.row(); text(row,0,record.date); text(row,1,record.time); text(row,2,Long.toString(record.recordedAt));
+            }
+            checkIns.finish(); workbook.write(output);
         }
     }
     private static void text(Row row, int column, String value) {

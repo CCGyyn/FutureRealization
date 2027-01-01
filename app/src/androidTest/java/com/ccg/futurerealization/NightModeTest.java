@@ -43,6 +43,7 @@ public class NightModeTest {
         LitePal.deleteDatabase(DB);
         LitePalDB database = new LitePalDB(DB, 1);
         for (Class<?> type : new Class<?>[]{Account.class, AccountCategory.class, DoSth.class, Note.class}) database.addClassName(type.getName());
+        database.addClassName(com.ccg.futurerealization.bean.CheckInRecord.class.getName());
         LitePal.use(database); LitePal.getDatabase();
     }
     @After public void cleanup() {

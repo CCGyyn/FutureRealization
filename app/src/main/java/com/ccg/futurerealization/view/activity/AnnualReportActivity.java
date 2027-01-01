@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.ccg.futurerealization.R;
 import com.ccg.futurerealization.bean.Account;
 import com.ccg.futurerealization.bean.AccountCategory;
+import com.ccg.futurerealization.bean.CheckInRecord;
 import com.ccg.futurerealization.utils.AccountDetails;
 import com.ccg.futurerealization.utils.AnnualSummary;
 import com.ccg.futurerealization.utils.BookkeepingInput;
@@ -43,8 +44,8 @@ public class AnnualReportActivity extends AppCompatActivity {
     private TextView yearLabel,path,status,categories;
     private RecyclerView list;
     private static final class Data {
-        final AnnualSummary summary; final Map<Long,AccountCategory> roots;
-        Data(AnnualSummary summary,Map<Long,AccountCategory> roots) { this.summary=summary; this.roots=roots; }
+        final AnnualSummary summary; final Map<Long,AccountCategory> roots; final List<CheckInRecord> checkIns;
+        Data(AnnualSummary summary,Map<Long,AccountCategory> roots,List<CheckInRecord> checkIns) { this.summary=summary; this.roots=roots; this.checkIns=checkIns; }
     }
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state); setContentView(R.layout.activity_annual_report); setTitle("年度总结");
@@ -66,6 +67,7 @@ public class AnnualReportActivity extends AppCompatActivity {
         findViewById(R.id.annual_next).setOnClickListener(v -> changeYear(year+1));
         findViewById(R.id.annual_back).setOnClickListener(v -> back());
         categories.setOnClickListener(v -> showCategories());
+        findViewById(R.id.annual_checkin_card).setOnClickListener(v -> showCheckIns());
         findViewById(R.id.annual_by_month).setOnClickListener(v -> selectMode(false));
         findViewById(R.id.annual_by_category).setOnClickListener(v -> selectMode(true));
         findViewById(R.id.annual_category_expense).setOnClickListener(v -> selectType(false));
@@ -85,7 +87,7 @@ public class AnnualReportActivity extends AppCompatActivity {
                 Map<Long,AccountCategory> roots=new HashMap<>();
                 for(AccountCategory root:LitePal.where("pid = ?","0").find(AccountCategory.class)) roots.put(root.getId(),root);
                 List<Account> accounts=LitePal.where("date like ?",String.format(Locale.ROOT,"%04d-%%",requested)).find(Account.class,true);
-                return new Data(new AnnualSummary(requested,accounts),roots);
+                return new Data(new AnnualSummary(requested,accounts),roots,LitePal.where("date like ?",String.format(Locale.ROOT,"%04d-%%",requested)).order("date desc").find(CheckInRecord.class));
             }
         }).subscribeOn(Schedulers.io()).observeOn(AndroidSchedulers.mainThread()).subscribe(result -> {
             if(requested!=year) return; data=result; loading=false; render();
@@ -116,6 +118,7 @@ public class AnnualReportActivity extends AppCompatActivity {
         path.setText(byCategory ? year+"年 · "+(categoryIncome ? "收入" : "支出")+(categoryGroup==null ? "分类" : " / "+categoryGroup)+(categoryLeaf==null ? "" : " / "+categoryLeaf) : day!=null ? day+" · 账单明细" : month>0 ? year+"年"+month+"月 · 每日收支" : year+"年 · 全年收支");
         findViewById(R.id.annual_previous).setEnabled(year>1900); findViewById(R.id.annual_next).setEnabled(year<2200);
         TextView back=findViewById(R.id.annual_back); back.setVisibility((byCategory ? categoryGroup!=null : month>0) ? View.VISIBLE : View.GONE); back.setText(byCategory ? categoryLeaf!=null ? "‹ 子类" : "‹ 分类" : day!=null ? "‹ 本月" : "‹ 全年");
+        renderCheckIns();
         AnnualSummary.Bucket bucket=bucket();
         ((TextView)findViewById(R.id.annual_income)).setText(money(bucket.income));
         ((TextView)findViewById(R.id.annual_expense)).setText(money(bucket.expense));
@@ -155,6 +158,35 @@ public class AnnualReportActivity extends AppCompatActivity {
         }
         list.setAdapter(new Lines(lines));
     }
+    private List<CheckInRecord> scopedCheckIns() {
+        List<CheckInRecord> records=new ArrayList<>();
+        if(data==null) return records;
+        String prefix=!byCategory && day!=null ? day : !byCategory && month>0 ? String.format(Locale.ROOT,"%04d-%02d-",year,month) : "";
+        for(CheckInRecord record:data.checkIns) if(record.getDate().startsWith(prefix)) records.add(record);
+        return records;
+    }
+    private int checkInCount(String prefix) {
+        int count=0; for(CheckInRecord record:data.checkIns) if(record.getDate().startsWith(prefix)) count++; return count;
+    }
+    private String checkInScope() { return !byCategory && day!=null ? day : !byCategory && month>0 ? year+"年"+month+"月" : year+"年全年"; }
+    private void renderCheckIns() {
+        List<CheckInRecord> records=scopedCheckIns();
+        ((TextView)findViewById(R.id.annual_checkin_summary)).setText("打了记录 · "+(loading ? "正在加载…" : error!=null ? "暂时无法读取" : checkInScope()+" "+records.size()+"天  ›"));
+        ((TextView)findViewById(R.id.annual_checkin_detail)).setText(loading ? "正在读取记录…" : error!=null ? "请点击下方错误提示重试" : records.isEmpty() ? "暂无记录" : "最近："+records.get(0).getDate()+" "+records.get(0).getTime()+" · 点击查看日期");
+        findViewById(R.id.annual_checkin_card).setEnabled(!loading && data!=null);
+    }
+    private void showCheckIns() {
+        List<CheckInRecord> records=scopedCheckIns();
+        AlertDialog.Builder dialog=new AlertDialog.Builder(this).setTitle(checkInScope()+" · 打了记录（"+records.size()+"天）").setPositiveButton("关闭",null);
+        if(records.isEmpty()) dialog.setMessage("暂无记录");
+        else {
+            String[] labels=new String[records.size()];
+            for(int i=0;i<labels.length;i++) labels[i]=records.get(i).getDate()+"  "+records.get(i).getTime();
+            dialog.setItems(labels,null);
+        }
+        dialog.show();
+    }
+
     private void showCategories() {
         if(data==null) return;
         ReportTotals totals=new ReportTotals(bucket().accounts,data.roots);
@@ -211,7 +243,8 @@ public class AnnualReportActivity extends AppCompatActivity {
             } else if(line.account==null) {
                 holder.title.setText(line.label+"  ›"); holder.income.setVisibility(View.VISIBLE); holder.expense.setVisibility(View.VISIBLE);
                 holder.income.setText("收入 "+money(line.bucket.income)); holder.expense.setText("支出 "+money(line.bucket.expense));
-                holder.detail.setText("结余 "+money(line.bucket.balance())+"  ·  "+line.bucket.accounts.size()+" 笔");
+                int checkIns=checkInCount(line.day!=null ? line.day : String.format(Locale.ROOT,"%04d-%02d-",year,line.month));
+                holder.detail.setText("结余 "+money(line.bucket.balance())+"  ·  "+line.bucket.accounts.size()+" 笔"+(checkIns>0 ? line.day!=null ? " · 打了" : " · 打了 "+checkIns+"天" : ""));
             } else {
                 Account account=line.account; boolean income=account.getType()==0;
                 holder.title.setText(AccountDetails.dateTime(account)); holder.income.setVisibility(income ? View.VISIBLE : View.GONE); holder.expense.setVisibility(income ? View.GONE : View.VISIBLE);

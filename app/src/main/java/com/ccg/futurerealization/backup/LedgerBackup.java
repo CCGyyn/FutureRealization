@@ -32,9 +32,16 @@ public final class LedgerBackup {
         // Null distinguishes legacy ledger-only backups and keeps their checksum unchanged.
         public List<Goal> goals;
         public List<Memo> notes;
+        public List<CheckIn> checkIns;
         // Retained solely for reading old backups; the companion feature has been removed.
         public String buddyName;
         public int buddyStyle;
+    }
+
+    public static class CheckIn {
+        public String date;
+        public String time;
+        public Long recordedAt;
     }
 
     public static class Memo {
@@ -70,7 +77,7 @@ public final class LedgerBackup {
         validate(data);
         LedgerBackup backup = new LedgerBackup();
         backup.format = "FutureRealization-Ledger";
-        backup.version = data.notes != null ? 5 : data.goals == null ? 1 : 4;
+        backup.version = data.checkIns != null ? 6 : data.notes != null ? 5 : data.goals == null ? 1 : 4;
         backup.data = data;
         backup.exportedAt = exportedAt;
         backup.sha256 = digest(GSON.toJson(data));
@@ -87,12 +94,13 @@ public final class LedgerBackup {
         } catch (RuntimeException e) {
             throw new IllegalArgumentException("文件内容损坏，无法读取备份");
         }
-        require(backup != null && "FutureRealization-Ledger".equals(backup.format) && (backup.version >= 1 && backup.version <= 5),
+        require(backup != null && "FutureRealization-Ledger".equals(backup.format) && (backup.version >= 1 && backup.version <= 6),
                 "不是受支持的备份，请使用本应用导出的备份文件");
         require(backup.data != null && backup.sha256 != null && backup.sha256.equals(digest(GSON.toJson(backup.data))),
                 "备份完整性校验失败，文件可能已被修改或损坏");
         require(backup.version == 1 ? backup.data.goals == null : backup.data.goals != null, "备份版本与内容不一致");
-        require(backup.version == 5 ? backup.data.notes != null : backup.data.notes == null, "备份版本与笔记内容不一致");
+        require(backup.version >= 5 ? backup.data.notes != null : backup.data.notes == null, "备份版本与笔记内容不一致");
+        require(backup.version == 6 ? backup.data.checkIns != null : backup.data.checkIns == null, "备份版本与打了记录不一致");
         validate(backup.data);
         require(backup.exportedAt != null && backup.exportedAt.length() <= 40, "备份时间无效");
         return backup;
@@ -111,6 +119,16 @@ public final class LedgerBackup {
             for (Memo note : data.notes) require(note != null && note.title != null && note.title.length() <= 100 &&
                     note.content != null && !note.content.trim().isEmpty() && note.content.length() <= 10000 &&
                     note.updatedAt != null && note.updatedAt >= 0, "笔记内容无效");
+        }
+        if (data.checkIns != null) {
+            require(data.notes != null && data.goals != null && data.checkIns.size() <= 100000, "打了记录数量或备份结构无效");
+            Set<String> dates = new HashSet<>();
+            for (CheckIn record : data.checkIns) {
+                require(record != null && com.ccg.futurerealization.utils.CheckInDates.validDate(record.date) &&
+                        record.time != null && record.time.matches("(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]") &&
+                        record.recordedAt != null && record.recordedAt >= 0, "打了记录无效");
+                require(dates.add(record.date), "备份包含重复的打了日期");
+            }
         }
         Map<Long, Category> categories = new HashMap<>();
         for (Category c : data.categories) {

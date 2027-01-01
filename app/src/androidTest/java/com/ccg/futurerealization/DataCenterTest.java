@@ -37,6 +37,7 @@ public class DataCenterTest {
         AccessibilityServiceInfo info=instrumentation.getUiAutomation().getServiceInfo(); info.flags|=AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS; instrumentation.getUiAutomation().setServiceInfo(info);
         LitePal.deleteDatabase(DB); LitePalDB database=new LitePalDB(DB,1);
         for(Class<?> type:new Class<?>[]{Account.class,AccountCategory.class,DoSth.class,Note.class}) database.addClassName(type.getName());
+        database.addClassName(com.ccg.futurerealization.bean.CheckInRecord.class.getName());
         LitePal.use(database); LitePal.getDatabase();
         AccountCategory food=category("食","午餐",1),income=category("收","工资",0);
         account(income,"2026-01-02","09:00:00",10001); account(food,"2026-01-02","12:30:01",305); account(food,"2026-01-31",null,207); account(income,"2026-02-01",null,50);
@@ -123,7 +124,7 @@ public class DataCenterTest {
             instrumentation.runOnMainSync(() -> { try { result.invoke(activity,301,Activity.RESULT_OK,new Intent().setData(Uri.fromFile(file))); } catch(Exception e) { throw new AssertionError(e); } });
             waitUntil(() -> text(R.id.xls_export_status).startsWith("导出成功"));
             try(FileInputStream input=new FileInputStream(file); HSSFWorkbook book=new HSSFWorkbook(input)) {
-                assertEquals(4,book.getNumberOfSheets()); assertEquals(6,book.getSheet("账单").getLastRowNum());
+                assertEquals(5,book.getNumberOfSheets()); assertEquals(6,book.getSheet("账单").getLastRowNum());
                 assertEquals(4,book.getSheet("分类").getLastRowNum()); assertEquals("已放弃",book.getSheet("目标").getRow(1).getCell(2).getStringCellValue());
                 assertEquals("=1+1\n123.45",book.getSheet("笔记").getRow(1).getCell(1).getStringCellValue());
                 assertEquals(100.01,book.getSheet("账单").getRow(1).getCell(5).getNumericCellValue(),.000001);

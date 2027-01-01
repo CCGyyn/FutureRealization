@@ -24,7 +24,7 @@ public class XlsExporterTest {
     }
     @Test public void exportsSeparateModulesNumericMoneyLiteralTextAndGoalStatus() throws Exception {
         try(HSSFWorkbook book=workbook(fixture())) {
-            assertEquals(4,book.getNumberOfSheets());
+            assertEquals(5,book.getNumberOfSheets());
             assertEquals("食",book.getSheet("账单").getRow(1).getCell(3).getStringCellValue());
             assertEquals("午餐",book.getSheet("账单").getRow(1).getCell(4).getStringCellValue());
             assertEquals(12.51,book.getSheet("账单").getRow(1).getCell(5).getNumericCellValue(),.000001);
@@ -44,8 +44,17 @@ public class XlsExporterTest {
             assertNotNull(book.getSheet("笔记"));
         }
     }
+    @Test public void exportsCheckInDatesAndOriginalTimesOnTheirOwnSheet() throws Exception {
+        LedgerBackup.Data data=fixture(); data.checkIns=new ArrayList<>(); LedgerBackup.CheckIn record=new LedgerBackup.CheckIn();
+        record.date="2027-01-01"; record.time="08:30:00"; record.recordedAt=1798763400000L; data.checkIns.add(record);
+        try(HSSFWorkbook book=workbook(data)) {
+            assertEquals("2027-01-01",book.getSheet("打了记录").getRow(1).getCell(0).getStringCellValue());
+            assertEquals("08:30:00",book.getSheet("打了记录").getRow(1).getCell(1).getStringCellValue());
+        }
+    }
+
     @Test public void emptyModulesStillHaveNamedSheetsAndHeaders() throws Exception {
         LedgerBackup.Data data=new LedgerBackup.Data();
-        try(HSSFWorkbook book=workbook(data)) { assertEquals(4,book.getNumberOfSheets()); for(int i=0;i<4;i++) assertEquals(0,book.getSheetAt(i).getLastRowNum()); }
+        try(HSSFWorkbook book=workbook(data)) { assertEquals(5,book.getNumberOfSheets()); for(int i=0;i<5;i++) assertEquals(0,book.getSheetAt(i).getLastRowNum()); }
     }
 }

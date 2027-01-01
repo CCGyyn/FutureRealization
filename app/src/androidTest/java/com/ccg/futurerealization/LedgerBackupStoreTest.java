@@ -38,6 +38,7 @@ public class LedgerBackupStoreTest {
         database.addClassName(com.ccg.futurerealization.bean.DoSth.class.getName());
         database.addClassName(AccountCategory.class.getName());
         database.addClassName(com.ccg.futurerealization.bean.Note.class.getName());
+        database.addClassName(com.ccg.futurerealization.bean.CheckInRecord.class.getName());
         LitePal.use(database);
         LitePal.getDatabase();
     }
@@ -119,7 +120,7 @@ public class LedgerBackupStoreTest {
         assertTrue(saved.getState());
         assertEquals("读完一本书", saved.getFuture_content());
         LedgerBackup exported = LedgerBackup.decode(LedgerBackupStore.exportLedger(context));
-        assertEquals(5, exported.version);
+        assertEquals(6, exported.version);
         assertEquals(1, exported.data.goals.size());
         assertTrue(exported.data.goals.get(0).completed);
     }
@@ -131,7 +132,7 @@ public class LedgerBackupStoreTest {
         com.ccg.futurerealization.bean.Note saved = LitePal.findAll(com.ccg.futurerealization.bean.Note.class).get(0);
         assertEquals(note.content, saved.getContent()); assertEquals(123456789L, saved.getUpdatedAt());
         LedgerBackup copy = LedgerBackup.decode(LedgerBackupStore.exportLedger(context));
-        assertEquals(5, copy.version); assertEquals(note.content, copy.data.notes.get(0).content);
+        assertEquals(6, copy.version); assertEquals(note.content, copy.data.notes.get(0).content);
         LitePal.deleteAll(Account.class);
         try { LedgerBackupStore.restoreLedger(context, copy); fail("must reject overwriting notes"); } catch (IllegalArgumentException expected) { }
         assertEquals(1, LitePal.count(com.ccg.futurerealization.bean.Note.class)); assertEquals(0, LitePal.count(Account.class));

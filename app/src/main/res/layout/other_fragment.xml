@@ -2,6 +2,12 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:background="@color/ledger_background">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="数据中心" android:textSize="28sp" android:textStyle="bold" android:textColor="@color/ledger_text" />
+        <LinearLayout android:id="@+id/checkin_card" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="20dp" android:padding="20dp" android:background="@drawable/ledger_card">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="距离上次记录" android:textSize="14sp" android:textColor="@color/ledger_muted" />
+            <TextView android:id="@+id/checkin_day" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="day —" android:textSize="36sp" android:textStyle="bold" android:textColor="@color/ledger_text" />
+            <TextView android:id="@+id/checkin_status" style="@style/LedgerCaption" android:layout_marginTop="8dp" android:text="正在读取…" />
+            <Button android:id="@+id/checkin_button" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="14dp" android:enabled="false" android:text="打了" android:textColor="@color/ledger_on_accent" app:backgroundTint="@color/ledger_accent" />
+        </LinearLayout>
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="24dp" android:padding="20dp" android:background="@drawable/ledger_card">
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="年度总结" android:textSize="19sp" android:textStyle="bold" android:textColor="@color/ledger_text" />
             <TextView style="@style/LedgerCaption" android:layout_marginTop="10dp" android:text="回顾一整年的收入、支出和结余，按月、按日查看每一笔记录。" android:lineSpacingExtra="5dp" />
@@ -9,7 +15,7 @@
         </LinearLayout>
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="16dp" android:padding="20dp" android:background="@drawable/ledger_card">
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="导出与迁移" android:textSize="19sp" android:textStyle="bold" android:textColor="@color/ledger_text" />
-            <TextView style="@style/LedgerCaption" android:layout_marginTop="10dp" android:text="账单、分类、目标、笔记都可导出。XLS 用于查看与整理，换机恢复请使用 JSON 备份。" android:lineSpacingExtra="5dp" />
+            <TextView style="@style/LedgerCaption" android:layout_marginTop="10dp" android:text="账单、分类、目标、笔记和“打了”记录都可导出。XLS 用于查看与整理，换机恢复请使用 JSON 备份。" android:lineSpacingExtra="5dp" />
             <Button android:id="@+id/open_xls_export" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="16dp" android:text="导出全部数据（XLS）" android:textColor="@color/ledger_on_accent" app:backgroundTint="@color/ledger_accent" />
             <Button android:id="@+id/open_backup" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="8dp" android:text="备份 / 恢复数据（JSON）" android:textColor="@color/ledger_accent" app:backgroundTint="@color/ledger_soft" />
             <Button android:id="@+id/open_xls_import" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="8dp" android:text="导入其他 App 账单（XLS）" android:textColor="@color/ledger_accent" app:backgroundTint="@color/ledger_soft" />

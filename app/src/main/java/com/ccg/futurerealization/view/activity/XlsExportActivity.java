@@ -49,7 +49,7 @@ public class XlsExportActivity extends AppCompatActivity {
                     if(output==null) throw new java.io.IOException("无法打开所选文件");
                     XlsExporter.write(data,output); output.flush();
                 }
-                finishWork("导出成功\n账单："+data.accounts.size()+" 笔\n分类："+data.categories.size()+" 个\n目标："+data.goals.size()+" 个\n笔记："+data.notes.size()+" 篇\n\n各模块已分别保存为工作表，可用 Excel 或 WPS 打开。");
+                finishWork("导出成功\n账单："+data.accounts.size()+" 笔\n分类："+data.categories.size()+" 个\n目标："+data.goals.size()+" 个\n笔记："+data.notes.size()+" 篇\n打了记录："+data.checkIns.size()+" 天\n\n各模块已分别保存为工作表，可用 Excel 或 WPS 打开。");
             } catch(Exception | LinkageError e) { finishWork("导出失败："+(e instanceof java.io.IOException || e instanceof IllegalArgumentException ? e.getMessage() : "本地文件读写失败，请检查可用空间后重试")+"\n请重新导出，失败产生的文件可能不完整。"); }
         });
     }

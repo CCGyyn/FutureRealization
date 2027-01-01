@@ -34,6 +34,7 @@ public class MealDefaultLifecycleTest {
     @Before public void setup() {
         LitePal.deleteDatabase(DB); LitePalDB database=new LitePalDB(DB,1);
         for(Class<?> type:new Class<?>[]{Account.class,AccountCategory.class,DoSth.class,Note.class}) database.addClassName(type.getName());
+        database.addClassName(com.ccg.futurerealization.bean.CheckInRecord.class.getName());
         LitePal.use(database); LitePal.getDatabase(); ClockedLedger.hour=8;
         Context context=instrumentation.getTargetContext();
         activity=(NotesActivity)instrumentation.startActivitySync(new Intent(context,NotesActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK));
